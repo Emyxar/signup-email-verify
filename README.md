@@ -203,4 +203,4 @@ H2-консоль: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:si
 - **Валидация запросов** — `spring-boot-starter-validation`, проверка `password == confirmPassword`.
 - **Outbox-паттерн для писем** — гарантированная доставка при падении между коммитом и отправкой (помечено в коде).
 - **PostgreSQL вместо H2** — драйвер уже в `pom.xml`, переключите `datasource`.
-- **Тесты** — юнит и интеграционные на весь поток.
+- **Rate-limit** — поставить на сервис регистрации
