@@ -1,0 +1,309 @@
+openapi: 3.0.4
+
+info:
+  title: API
+  version: 01.00.00
+
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Регистрация пользователя
+      operationId: v1RegistrationApi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterV1Request'
+      responses:
+        '200':
+          description: Успешная регистрация пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiRegisterV1Response'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/auth/register/confirm:
+    post:
+      summary: Подтверждение регистрации пользователя
+      operationId: v1RegistrationConfirmApi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterConfirmV1Request'
+      responses:
+        '200':
+          description: Регистрация успешно подтверждена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiRegisterConfirmV1Response'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/auth/register/resend:
+    post:
+      summary: Повторная отправка письма с подтверждением регистрации
+      operationId: v1RegistrationResendApi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterResendV1Request'
+      responses:
+        '200':
+          description: Письмо с подтверждением успешно отправлено повторно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiRegisterResendV1Response'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  responses:
+    BadRequest:
+      description: Некорректный синтаксис запроса (400)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+          example:
+            status: false
+            error:
+              code: BAD_REQUEST
+              message: Неверный формат запроса или поврежденный JSON
+              details:
+                request: Failed to read HTTP message, parse error at line 3, column 5
+            timestamp: 2026-08-16T12:34:56Z
+
+    UnprocessableEntity:
+      description: Ошибка валидации данных (422)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+          example:
+            status: false
+            error:
+              code: UNPROCESSABLE_ENTITY
+              message: Введенные данные не соответствуют требованиям
+              details:
+                email: Неверный формат адреса электронной почты
+                password: Пароль должен содержать минимум 8 символов, включая цифру и заглавную букву
+            timestamp: 2026-08-16T12:34:56Z
+
+    Unauthorized:
+      description: Пользователь не авторизован - отсутствует, истёк или невалиден accessToken (401)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+          examples:
+            missingToken:
+              summary: Токен отсутствует
+              value:
+                status: false
+                timestamp: 2026-08-16T12:34:56Z
+                error:
+                  code: UNAUTHORIZED
+                  message: Требуется авторизация
+            expiredToken:
+              summary: Токен истёк
+              value:
+                status: false
+                timestamp: 2026-08-16T12:34:56Z
+                error:
+                  code: TOKEN_EXPIRED
+                  message: Срок действия токена истёк
+            invalidToken:
+              summary: Токен невалиден
+              value:
+                status: false
+                timestamp: 2026-08-16T12:34:56Z
+                error:
+                  code: TOKEN_INVALID
+                  message: Токен недействителен
+
+    Forbidden:
+      description: Доступ запрещен (403)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+          example:
+            status: false
+            error:
+              code: FORBIDDEN
+              message: Доступ к ресурсу запрещен
+              details: Недостаточно прав для просмотра этой информации
+            timestamp: 2026-08-16T12:34:56Z
+
+    InternalServerError:
+      description: Внутренняя ошибка сервера (500)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+          example:
+            status: false
+            error:
+              code: INTERNAL_SERVER_ERROR
+              message: Внутренняя ошибка сервера. Попробуйте позже
+              details:
+                traceId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+            timestamp: 2026-08-16T12:34:56Z
+
+  schemas:
+    ApiError:
+      type: object
+      nullable: true
+      required:
+        - code
+        - message
+        - details
+      properties:
+        code:
+          type: string
+          example: NOT_FOUND
+        message:
+          type: string
+          example: Пользователь не найден
+        details:
+          type: object
+          nullable: true
+          additionalProperties: true
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - status
+        - data
+        - error
+        - timestamp
+      properties:
+        status:
+          type: boolean
+        data:
+          type: object
+          nullable: true
+        error:
+          $ref: '#/components/schemas/ApiError'
+        timestamp:
+          type: string
+          format: date-time
+
+    RegisterV1Request:
+      type: object
+      required:
+        - email
+        - fullName
+        - password
+        - confirmPassword
+      properties:
+        email:
+          type: string
+          example: example@email.com
+          format: email
+        fullName:
+          type: string
+          maxLength: 254
+          minLength: 1
+        password:
+          type: string
+          maxLength: 254
+          minLength: 8
+        confirmPassword:
+          type: string
+          maxLength: 254
+          minLength: 8
+
+    RegisterV1Response:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+
+    ApiRegisterV1Response:
+      type: object
+      required:
+        - status
+        - data
+        - error
+        - timestamp
+      properties:
+        status:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/RegisterV1Response'
+        error:
+          $ref: '#/components/schemas/ApiError'
+        timestamp:
+          type: string
+          format: date-time
+
+    RegisterConfirmV1Request:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+
+    RegisterResendV1Request:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          example: example@email.com
+          format: email
+
+    ApiRegisterResendV1Response:
+      type: object
+      required:
+        - status
+        - error
+        - timestamp
+      properties:
+        status:
+          type: boolean
+        error:
+          $ref: '#/components/schemas/ApiError'
+        timestamp:
+          type: string
+          format: date-time
+
+    ApiRegisterConfirmV1Response:
+      type: object
+      required:
+        - status
+        - data
+        - error
+        - timestamp
+      properties:
+        status:
+          type: boolean
+        error:
+          $ref: '#/components/schemas/ApiError'
+        timestamp:
+          type: string
+          format: date-time

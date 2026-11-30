@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение регистрации</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6f8; font-family: Arial, Helvetica, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6f8; padding: 40px 0;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                       style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #4a6cf7; padding: 30px 40px; text-align: center;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">
+                                Подтверждение регистрации
+                            </h1>
+                        </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <p style="margin: 0 0 16px; color: #333333; font-size: 16px; line-height: 1.6;">
+                                Здравствуйте<span th:if="${username != null}" th:text="${', ' + username}">, пользователь</span>!
+                            </p>
+                            <p style="margin: 0 0 24px; color: #333333; font-size: 16px; line-height: 1.6;">
+                                Спасибо за регистрацию. Чтобы завершить создание аккаунта,
+                                пожалуйста, подтвердите свой адрес электронной почты,
+                                нажав на кнопку ниже.
+                            </p>
+
+                            <!-- Button -->
+                            <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 auto 24px;">
+                                <tr>
+                                    <td align="center" style="background-color: #4a6cf7; border-radius: 6px;">
+                                        <a th:href="${verificationLink}" href="https://example.com/verify"
+                                           style="display: inline-block; padding: 14px 40px; color: #ffffff;
+                                                  font-size: 16px; font-weight: 600; text-decoration: none;
+                                                  border-radius: 6px;">
+                                            Подтвердить email
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Expiry notice -->
+                            <p style="margin: 0 0 16px; color: #d93025; font-size: 14px; line-height: 1.5; text-align: center;">
+                                ⚠ Ссылка действительна в течение <strong>5 минут</strong>.
+                            </p>
+
+                            <p style="margin: 0 0 8px; color: #666666; font-size: 14px; line-height: 1.5;">
+                                Если кнопка не работает, скопируйте и вставьте эту ссылку в адресную строку браузера:
+                            </p>
+                            <p style="margin: 0 0 24px; word-break: break-all;">
+                                <a th:href="${verificationLink}" th:text="${verificationLink}"
+                                   href="https://example.com/verify"
+                                   style="color: #4a6cf7; font-size: 13px; text-decoration: underline;">
+                                    https://example.com/verify
+                                </a>
+                            </p>
+
+                            <p style="margin: 0; color: #666666; font-size: 14px; line-height: 1.5;">
+                                Если вы не регистрировались на нашем сайте, просто проигнорируйте это письмо.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #f0f2f5; padding: 20px 40px; text-align: center;">
+                            <p style="margin: 0; color: #999999; font-size: 12px; line-height: 1.5;">
+                                Это автоматическое письмо, пожалуйста, не отвечайте на него.
+                            </p>
+                            <p style="margin: 8px 0 0; color: #999999; font-size: 12px;">
+                                © 2026 Your Company. Все права защищены.
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
